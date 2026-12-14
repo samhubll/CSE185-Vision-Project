@@ -14,25 +14,19 @@ from HuggingFace on first run.
 ```bash
 pip install -r requirements.txt
 
-# Tier 1 / Tier 2 / Mixed (57-class list from the spec is the default)
-python run.py /path/to/eval_images --names Lastname1 Lastname2
+# Kaggle / mixed evaluation set: all three decks, deck picked per image
+python run.py path/to/images --refs path/to/one_shot_examples --names Lastname1 Lastname2
 # -> Lastname1_Lastname2.csv
-
-# Tier 3: one-shot (one reference image per class)
-python run.py /path/to/eval_images --classes classes/tier3_national_parks.txt \
-    --refs /path/to/reference_images --names Lastname1 Lastname2
-
-# Tier 4: zero-shot (class names only)
-python run.py /path/to/eval_images --classes classes/tier4_49ers.txt --names Lastname1 Lastname2
 ```
 
-Options: `--out file.csv` (explicit output path), `--model / --pretrained` (any OpenCLIP
-model, default `ViT-B-16` / `laion2b_s34b_b88k`), `--pair-weight` (see below),
-`--prompts file.tsv` (extra class descriptions), `--ref-weight`.
+The run considers all 171 class names (57 standard, 57 National Parks, 57 49ers;
+`tortoise` and `waterbottle` are in two decks and share one output). Reference images are
+matched by filename, `<refs>/<class>.png` (any image extension, or a `<refs>/<class>/` folder),
+which is how Kaggle's `one_shot_examples/` is named.
 
-Class lists can be one name per line or the `{a, b, c}` list pasted straight from the spec.
-Reference images for Tier 3 are matched by filename: `<refs>/<class>.jpg` or `<refs>/<class>/*.jpg`.
-A reference may be a single icon or a photo of a whole card (icons are then extracted from it).
+Other options: `--deck standard|parks|49ers` forces one deck, `--classes file.txt` uses a
+custom list, `--out file.csv` sets the output path, `--model / --pretrained` pick any OpenCLIP
+model (default `ViT-B-16` / `laion2b_s34b_b88k`), plus `--pair-weight`, `--ref-weight`, `--prompts`.
 
 `contact_sheet.py IMAGE_DIR predictions.csv sheet.jpg` draws every image with the detected
 cards and the predicted label, for spot-checking.
@@ -67,7 +61,14 @@ cards and the predicted label, for spot-checking.
      `wordsegment` unigram/bigram model, so any class list works. For the Tier 1/2 deck an
      optional file `classes/tier12_prompts.tsv` adds short visual descriptions written from
      our own deck photos (e.g. `stopsign` → "red no entry sign", `water` → "blue water drop").
-   * Tier 3: reference embeddings are added to the text logits per class.
+   * **Deck choice.** Both cards in a photo come from the same deck. For every icon crop on
+     both cards we take the softmax over all 171 text classes and sum the probability falling
+     in each deck; the deck with the highest average log-probability wins, and only its 57
+     classes are considered in step 4. This uses the text scores only: adding the one-shot
+     image similarities here would favour the Parks deck on every photo (it is the only deck
+     with reference images).
+   * National Parks: the cosine similarity to each class's reference image is added to the
+     text logit for that class.
 4. **Common-icon decision**. For classes *c*, crops *i* on card A and *j* on card B:
 
    `score(c) = max_{i,j} [ log P_A(c|i) + log P_B(c|j) + w · s · cos(e_i, e_j) ]`
@@ -86,10 +87,18 @@ We developed only on photos we took ourselves plus other students' photos shared
 class's public Box folder (cross-team sharing is encouraged by the spec). **No evaluation
 images were used for design, training or tuning.**
 
-| Set | Images | Accuracy |
-|---|---|---|
-| Our own deck photos (labelled via filename) | 12 | 12/12 |
-| Shared class photos, two cards readable (hand-labelled by us) | 10 | 8/10 |
+| Set | Images | Accuracy | Deck picked correctly |
+|---|---|---|---|
+| Our own deck photos (labelled via filename) | 12 | 12/12 | 12/12 |
+| Shared class photos, two cards readable (hand-labelled by us) | 10 | 8/10 | 20/20 (incl. unlabelled) |
+
+These numbers are with the full mixed-deck run (all 171 classes). We have no photos of the
+National Parks or 49ers decks, so those paths are untested on real photos. As a plumbing
+check only, we pasted the one-shot example images onto 6 mock two-card images; all 6 were
+assigned to the Parks deck and answered correctly. This is optimistic (the crops are the
+reference pixels themselves) and was not used to tune anything. On the 57 one-shot images
+alone, text-only zero-shot accuracy within the Parks deck is 75%, which is a rough guide to
+what to expect for the 49ers deck where we have names only.
 
 The shared set also contains 6 photos with only one card visible and 2 that are too blurry
 to label by eye; those are not counted. Remaining failure mode: heavily stacked cards where
@@ -112,9 +121,9 @@ Runtime: about 5–10 s per image on a 4-core CPU with ViT-B-16; a GPU is used i
 ## Reproducing the development numbers
 
 ```bash
-python run.py path/to/own_deck_photos --out dev.csv
+python run.py path/to/own_deck_photos --refs path/to/one_shot_examples --out dev.csv
 python evaluate.py dev.csv dev_labels/own_deck_labels.csv
-python run.py path/to/shared_box_photos --out shared.csv
+python run.py path/to/shared_box_photos --refs path/to/one_shot_examples --out shared.csv
 python evaluate.py shared.csv dev_labels/shared_box_labels.csv
 ```
 The photos themselves are not in this repository; put them in the submission zip

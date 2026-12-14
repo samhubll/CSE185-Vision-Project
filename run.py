@@ -1,12 +1,11 @@
 #!/usr/bin/env python3
 """Spot-It common-icon detector (CSE 185 Assignment 4).
 
-Usage:
-  python run.py IMAGE_DIR --names Lastname1 Lastname2                       # Tier 1/2
-  python run.py IMAGE_DIR --classes classes/tier3.txt --refs REF_DIR ...   # Tier 3 (one-shot)
-  python run.py IMAGE_DIR --classes classes/tier4.txt ...                  # Tier 4 (zero-shot)
+  python run.py IMAGE_DIR --refs one_shot_examples --names Last1 Last2
 
-Writes <Lastname1>_<Lastname2>.csv with columns ID,Class.
+By default every image is checked against all three decks (standard, National
+Parks, 49ers); the deck is picked per image. Use --deck to force one deck, or
+--classes for a custom class list. Writes Last1_Last2.csv with columns ID,Class.
 """
 import argparse
 import csv
@@ -17,21 +16,17 @@ import time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
-from spotit.classes import load_classes, load_prompts  # noqa: E402
-from spotit.matcher import ClipModel, class_logits, decide, load_reference_embeddings  # noqa: E402
+from spotit.cards import card_patch, crop_box, find_cards, icon_boxes  # noqa: E402
+from spotit.classes import CLASS_DIR, DECKS, load_classes, load_decks, load_prompts  # noqa: E402
+from spotit.matcher import (ClipModel, class_logits, deck_evidence, decide,  # noqa: E402
+                            load_reference_embeddings)
 from spotit.pipeline import extract_crops, same_spot_mask  # noqa: E402
-from spotit.cards import card_patch, icon_boxes, crop_box, find_cards  # noqa: E402
 
-HERE = os.path.dirname(os.path.abspath(__file__))
-EXTS = (".jpg", ".jpeg", ".png", ".bmp", ".webp", ".tif", ".tiff", ".heic")
+EXTS = (".jpg", ".jpeg", ".png", ".bmp", ".webp", ".tif", ".tiff")
 
 
 def ref_crops(img):
-    """A reference image may be a single icon or a whole card photo.
-
-    If a card is detected, use its icon crops plus the whole image; otherwise
-    use the image as-is.
-    """
+    # a reference can be one icon or a photo of a whole card
     try:
         circles, _, _ = find_cards(img, n_cards=1)
     except Exception:
@@ -46,52 +41,58 @@ def ref_crops(img):
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("image_dir")
-    ap.add_argument("--classes", default=os.path.join(HERE, "classes", "tier12.txt"),
-                    help="class list (one per line, or the {a, b, ...} list pasted from the spec)")
-    ap.add_argument("--prompts", default=None,
-                    help="optional TSV of extra descriptions per class "
-                         "(default: classes/tier12_prompts.tsv when using the Tier 1/2 list)")
-    ap.add_argument("--refs", default=None, help="Tier 3: folder of reference images named <class>.jpg or <class>/*.jpg")
+    ap.add_argument("--deck", default="auto", choices=["auto"] + list(DECKS),
+                    help="which deck the photos come from (default: decide per image)")
+    ap.add_argument("--classes", default=None, help="custom class list; overrides --deck")
+    ap.add_argument("--refs", default=None, help="folder of one-shot reference images named <class>.png")
+    ap.add_argument("--prompts", default=os.path.join(CLASS_DIR, "tier12_prompts.tsv"),
+                    help="extra text descriptions per class (TSV)")
     ap.add_argument("--ref-weight", type=float, default=1.0)
-    ap.add_argument("--pair-weight", type=float, default=0.5,
-                    help="weight of the crop-to-crop image similarity term")
-    ap.add_argument("--names", nargs="+", default=["LastName", "LastName"], help="team last names for the CSV filename")
-    ap.add_argument("--out", default=None, help="explicit output CSV path (overrides --names)")
+    ap.add_argument("--pair-weight", type=float, default=0.5)
+    ap.add_argument("--names", nargs="+", default=["LastName", "LastName"], help="team last names for the CSV name")
+    ap.add_argument("--out", default=None, help="output CSV path (overrides --names)")
     ap.add_argument("--model", default="ViT-B-16")
     ap.add_argument("--pretrained", default="laion2b_s34b_b88k")
     args = ap.parse_args()
 
-    classes = load_classes(args.classes)
-    prompt_file = args.prompts
-    if prompt_file is None and os.path.abspath(args.classes) == os.path.join(HERE, "classes", "tier12.txt"):
-        prompt_file = os.path.join(HERE, "classes", "tier12_prompts.tsv")
-    descriptions = load_prompts(classes, prompt_file)
+    if args.classes:
+        classes = load_classes(args.classes)
+        members = {"custom": list(range(len(classes)))}
+    else:
+        classes, members = load_decks(None if args.deck == "auto" else [args.deck])
 
     clip = ClipModel(args.model, args.pretrained)
-    T = clip.encode_classes(classes, descriptions)
+    T = clip.encode_classes(classes, load_prompts(classes, args.prompts))
     R = has_ref = None
     if args.refs:
         R, has_ref = load_reference_embeddings(clip, classes, args.refs, crop_fn=ref_crops)
-        print(f"references found for {int(has_ref.sum())}/{len(classes)} classes")
+        print(f"found references for {int(has_ref.sum())} classes")
 
     files = sorted(f for f in glob.glob(os.path.join(args.image_dir, "*")) if f.lower().endswith(EXTS))
     out = args.out or "_".join(args.names) + ".csv"
     rows = []
     t0 = time.time()
     for k, f in enumerate(files):
+        name = os.path.basename(f)
         try:
-            cards, centers, circles = extract_crops(f)
+            cards, boxes, circles = extract_crops(f)
             EA, EB = clip.encode_images(cards[0]), clip.encode_images(cards[1])
+            # pick the deck from the text scores only; the one-shot references
+            # would otherwise pull every image towards the Parks deck
+            ev = deck_evidence(class_logits(clip, EA, T), class_logits(clip, EB, T), members)
+            deck = max(ev, key=ev.get)
+            idx = members[deck]
             LA = class_logits(clip, EA, T, R, has_ref, args.ref_weight)
             LB = class_logits(clip, EB, T, R, has_ref, args.ref_weight)
-            c, _, _ = decide(EA, EB, LA, LB, clip.logit_scale, args.pair_weight,
-                             forbid=same_spot_mask(centers[0], centers[1], circles))
-            pred = classes[c]
-        except Exception as e:  # never drop a row
-            print(f"  ! {os.path.basename(f)}: {e}")
-            pred = classes[0]
-        rows.append((os.path.basename(f), pred))
-        print(f"[{k + 1}/{len(files)}] {os.path.basename(f)} -> {pred}  ({time.time() - t0:.0f}s)")
+            c, _, _ = decide(EA, EB, LA[:, idx], LB[:, idx], clip.logit_scale, args.pair_weight,
+                             forbid=same_spot_mask(boxes[0], boxes[1], circles))
+            pred = classes[idx[c]]
+        except Exception as e:  # never skip a row
+            print(f"  ! {name}: {e}")
+            deck, pred = "?", classes[0]
+        rows.append((name, pred))
+        print(f"[{k + 1}/{len(files)}] {name} -> {pred} ({deck}, {time.time() - t0:.0f}s)")
+
     with open(out, "w", newline="") as fh:
         w = csv.writer(fh)
         w.writerow(["ID", "Class"])
