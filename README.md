@@ -87,10 +87,10 @@ We developed only on photos we took ourselves plus other students' photos shared
 class's public Box folder (cross-team sharing is encouraged by the spec). **No evaluation
 images were used for design, training or tuning.**
 
-| Set | Images | Accuracy | Deck picked correctly |
-|---|---|---|---|
-| Our own deck photos (labelled via filename) | 12 | 12/12 | 12/12 |
-| Shared class photos, two cards readable (hand-labelled by us) | 10 | 8/10 | 20/20 (incl. unlabelled) |
+| Set                                         | Images          | Accuracy  | Deck picked correctly |
+|---                                          |---              |---        |---                    |
+| Our own deck photos (labelled via filename) | 12              | 12/12     | 12/12                 |
+| Shared class photos, two cards readable (hand-labelled by us) | 10        | 8/10                  | 20/20 (including unlabelled) |
 
 These numbers are with the full mixed-deck run (all 171 classes). We have no photos of the
 National Parks or 49ers decks, so those paths are untested on real photos. As a plumbing

@@ -47,7 +47,7 @@ class ClipModel:
 
 
 def load_reference_embeddings(clip, classes, ref_dir, crop_fn=None):
-    """One-shot references named <class>.png (or <class>/*.jpg etc).
+    """One-shot references named <class>.png (or <class>/*.jpg etc). Optional crop_fn can be used to crop the references to a smaller size.
     Returns (R, has_ref); R[c] is the mean embedding of that class's references."""
     embs = []
     for c in classes:
@@ -92,8 +92,7 @@ def class_logits(clip, E, T, R=None, has_ref=None, ref_weight=1.0):
 
 
 def decide(EA, EB, LA, LB, scale, pair_weight=0.5, forbid=None):
-    """score(c) = max over crop pairs (i on A, j on B) of
-    log P_A(c|i) + log P_B(c|j) + w * s * cos(e_i, e_j)"""
+    """score(c) = max over crop pairs (i on A, j on B) of log P_A(c|i) + log P_B(c|j) + w * s * cos(e_i, e_j)"""
     PA, PB = log_softmax(LA), log_softmax(LB)
     M = scale * (EA @ EB.T)
     tot = PA[:, None, :] + PB[None, :, :] + pair_weight * M[:, :, None]
@@ -107,7 +106,6 @@ def decide(EA, EB, LA, LB, scale, pair_weight=0.5, forbid=None):
 
 
 def deck_evidence(LA, LB, members):
-    """Average log-probability (over all icon crops on both cards) that a crop
-    belongs to each deck. Both cards in a photo come from the same deck."""
+    """Average log-probability (over all icon crops on both cards) that a crop belongs to each deck. Both cards in a photo come from the same deck."""
     P = log_softmax(np.concatenate([LA, LB]))
     return {d: float(logsumexp(P[:, idx], 1).mean()) for d, idx in members.items()}
