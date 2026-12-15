@@ -58,9 +58,12 @@ cards and the predicted label, for spot-checking.
    * Text embeddings average several prompt templates ("a cartoon drawing of a {}", ...).
      Concatenated class names are split into words automatically (`fourleafclover` →
      "four leaf clover", `sanfrancisco49erslogo` → "san francisco 49ers logo") with the
-     `wordsegment` unigram/bigram model, so any class list works. For the Tier 1/2 deck an
-     optional file `classes/tier12_prompts.tsv` adds short visual descriptions written from
-     our own deck photos (e.g. `stopsign` → "red no entry sign", `water` → "blue water drop").
+     `wordsegment` unigram/bigram model, so any class list works. `classes/prompts.tsv` adds
+     short visual descriptions: for the standard deck written from our own deck photos
+     (e.g. `stopsign` → "red no entry sign"), for National Parks written from the provided
+     one-shot examples (e.g. `orchid` → "pink lady slipper orchid flower"), and for the 49ers
+     deck written from the class names alone, since we have no images of it
+     (e.g. `foamfinger` → "foam finger hand number one").
    * **Deck choice.** Both cards in a photo come from the same deck. For every icon crop on
      both cards we take the softmax over all 171 text classes and sum the probability falling
      in each deck; the deck with the highest average log-probability wins, and only its 57

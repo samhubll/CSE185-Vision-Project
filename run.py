@@ -45,7 +45,7 @@ def main():
                     help="which deck the photos come from (default: decide per image)")
     ap.add_argument("--classes", default=None, help="custom class list; overrides --deck")
     ap.add_argument("--refs", default=None, help="folder of one-shot reference images named <class>.png")
-    ap.add_argument("--prompts", default=os.path.join(CLASS_DIR, "tier12_prompts.tsv"),
+    ap.add_argument("--prompts", default=os.path.join(CLASS_DIR, "prompts.tsv"),
                     help="extra text descriptions per class (TSV)")
     ap.add_argument("--ref-weight", type=float, default=1.0)
     ap.add_argument("--pair-weight", type=float, default=0.5)

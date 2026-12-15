@@ -1,0 +1,161 @@
+# class<TAB>description used in CLIP text prompts (optional file; one or more lines per class)
+lightbulb	light bulb
+apple	green apple
+cheese	wedge of cheese
+spiderweb	spider web
+tree	small green tree
+babybottle	baby bottle
+lips	red lips
+candle	purple candle
+lock	padlock
+knight	black chess knight horse head
+cat	purple cat
+dog	yellow dog
+key	old key
+trebleclef	treble clef music symbol
+clock	red alarm clock
+clown	clown face
+dinosaur	green dinosaur
+hand	hand
+dragon	purple dragon
+lightning	yellow lightning bolt
+bird	small yellow bird
+exclamationpoint	exclamation mark
+fire	orange flame
+flower	red flower
+fourleafclover	four leaf clover
+greensplats	green paint splat
+hammer	wooden mallet hammer
+icecube	ice cube
+leaf	orange maple leaf
+moon	crescent moon
+skull	skull and crossbones
+sunglasses	black sunglasses
+car	orange car
+tortoise	green turtle
+stopsign	red no entry sign
+water	blue water drop
+questionmark	question mark
+compassrose	compass rose star
+basketball	basketball
+gingerbreadman	gingerbread man
+cap	blue baseball cap
+
+# National Parks
+hikingboots	pair of brown hiking boots
+mountainlion	cougar
+mountainlion	tan puma cat walking
+chokecherry	red berries with green leaves
+lynx	gray wild cat with tufted ears
+snowyegret	white egret bird
+campfire	fire burning on logs
+bearprint	bear paw print
+coyoteprint	dog paw print
+prairiedog	brown prairie dog standing up
+alligator	green alligator standing
+pricklypear	green cactus pad with yellow flowers
+backpack	green hiking backpack
+grizzlybear	brown bear
+oakleafandacorn	oak leaf and acorn
+columbine	purple and white columbine flower
+carabiner	metal climbing carabiner clips
+bluebonnet	blue lupine flower spike
+waterbottle	clear plastic water bottle
+lantern	red camping lantern
+elk	elk with antlers
+orchid	pink lady slipper orchid flower
+firefly	firefly insect with glowing tail
+treefrog	green tree frog
+quail	quail bird with head plume
+pelican	pelican bird with big yellow beak
+joshuatreeleafandflower	spiky leaves with white flower
+grayfox	gray fox
+pitcherplant	red pitcher plant flower
+sunflower	yellow sunflower
+bison	brown bison buffalo
+poppy	orange poppy flower
+monkeyflower	yellow monkey flower
+bat	bat with spread wings
+sequoialeafandcone	sequoia pine cone and needles
+deerprint	deer hoof track
+badger	black and white badger
+rabbitprint	rabbit footprints
+bumblebee	fuzzy bumble bee
+skunk	black and white skunk
+rattlesnake	coiled orange rattlesnake
+compass	round navigation compass
+hornedlizard	spiky horned lizard
+bighornsheep	bighorn sheep with curled horns
+kangaroorat	small kangaroo rat with long tail
+aspenleafandflower	round aspen leaf with catkin
+tent	camping dome tent
+sleepingbag	red sleeping bag
+red-tailedhawk	hawk flying
+pawpaw	green pawpaw fruit with leaves
+tortoise	desert tortoise
+otter	river otter
+sycamoreleafandflower	sycamore leaf with round seed ball
+binoculars	pair of binoculars
+plumerialeafandflower	white plumeria flower with leaf
+birdprint	bird footprint track
+forget-me-nots	small blue forget me not flowers
+owl	brown horned owl
+
+# 49ers
+football	brown american football ball
+50yardline	50 yard line number on football field
+nflshield	NFL shield logo
+stadium	football stadium
+whistle	referee whistle
+referee	referee in black and white stripes
+penaltyflag	yellow penalty flag
+scoreboard	stadium scoreboard
+goalpost	yellow football goal post
+yardagemarker	yard line number marker
+playboard	clipboard with football play diagram
+touchdown	referee arms raised signaling touchdown
+sack	player tackling the quarterback
+hike	center snapping the football
+americanflag	american flag stars and stripes
+watercooler	orange sports water cooler
+snackvendor	stadium snack vendor with hot dogs
+headphones	coach headset headphones
+lockers	locker room lockers
+nfclogo	NFC conference logo
+tickets	game tickets
+sanfrancisco49erslogo	red oval logo with SF letters
+sanfrancisco49erswordmark	49ers text wordmark
+helmet	red and gold football helmet
+homejersey	red football jersey
+roadjersey	white football jersey
+foreverfaithful	forever faithful text
+megaphone	cheer megaphone
+cheerleader	cheerleader with pom poms
+number1fan	number 1 fan
+foamfinger	foam finger hand number one
+pennant	triangle team pennant flag
+mouthguard	sports mouth guard
+jacket	team jacket
+shoulderpads	football shoulder pads
+gloves	football gloves
+cleats	football cleats shoes
+waterbottle	sports squeeze water bottle
+quarterback	quarterback throwing the football
+runningback	running back carrying the football
+kicker	player kicking a football
+tackle	football player tackling
+huddle	football team huddle
+california	map of california state outline
+thecitybythebay	san francisco city skyline by the bay
+stateflag	california bear flag
+goldengatebridge	golden gate bridge
+hollywood	hollywood sign
+lombardstreet	winding lombard street
+rowhome	painted lady victorian row houses
+palmtrees	palm trees
+chinatown	chinatown gate with pagoda roof
+wharf	fisherman's wharf pier sign
+sunshine	smiling sun
+californiaroll	california sushi roll
+grapes	bunch of purple grapes
+trolley	san francisco cable car
